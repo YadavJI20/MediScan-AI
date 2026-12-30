@@ -1,0 +1,5 @@
+import { useEffect,useState } from "react";
+import { Link,useParams } from "react-router-dom";
+import { api } from "../services/api";
+import { PageTitle,DocumentResult,Loading } from "./PrescriptionScanner";
+export default function DocumentDetails(){const{id}=useParams();const[doc,setDoc]=useState(null);const[error,setError]=useState(""),[summary,setSummary]=useState(null);useEffect(()=>{api.getDocument(id).then(r=>setDoc(r.document)).catch(e=>setError(e.message));},[id]);return <div><PageTitle title="Prescription details" sub={doc?.filename||"Loading document…"} actions={<><button className="btn" onClick={async()=>{try{setSummary((await api.prescriptionSummary(id)).summary)}catch(e){setError(e.message)}}}>AI summary</button><Link className="btn" to="/prescriptions">← Back</Link></>}/>{error&&<div className="alert">{error}</div>}{!doc&&!error?<Loading text="Loading document…"/>:doc&&<div className="card"><DocumentResult doc={{...doc,ocr_text:doc.extracted_text}}/>{summary&&<div className="info-note"><b>OCR summary:</b> {summary.text_preview||"No readable text found."}<br/><small>{summary.note}</small></div>}</div>}</div>}
